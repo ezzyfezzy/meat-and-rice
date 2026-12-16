@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meat & Rice Idea Machine 🍚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #9ff0ff;
+    --mustard: #ffc94d;
+    --lavender: #b9b2ff;
+    --yellow: #fff06b;
+    --green: #7cf2a0;
+    --pink: #ff7eb6;
+    --orange: #ff9f45;
+    --ink: #1d1a2f;
+    --card: #ffffff;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%, #fff3a8 0 120px, transparent 121px),
+      radial-gradient(circle at 90% 20%, #ffd1e6 0 160px, transparent 161px),
+      radial-gradient(circle at 80% 90%, #c9fff0 0 200px, transparent 201px),
+      linear-gradient(135deg, #fff7d6 0%, #ffe4f1 50%, #e3f7ff 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  header { text-align: center; margin: 12px 0 28px; }
+  .logo {
+    font-size: 64px;
+    display: inline-block;
+    animation: wobble 3s ease-in-out infinite;
+  }
+  @keyframes wobble {
+    0%,100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg) scale(1.05); }
+  }
+  h1 {
+    font-size: clamp(32px, 6vw, 56px);
+    margin: 4px 0;
+    letter-spacing: -1px;
+  }
+  h1 .hl {
+    background: var(--pink);
+    color: #fff;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow);
+    display: inline-block;
+    transform: rotate(-2deg);
+  }
+  .tagline { font-size: 18px; opacity: .8; margin-top: 10px; }
+
+  .panel {
+    background: var(--card);
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 22px;
+    margin-bottom: 28px;
+  }
+  .picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 720px) { .picker-grid { grid-template-columns: 1fr; } }
+  .picker h2 { margin: 0 0 4px; font-size: 22px; }
+  .picker p { margin: 0 0 12px; opacity: .7; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: #f4f1ff;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, background .12s;
+    user-select: none;
+  }
+  .chip:hover { transform: translateY(-2px); box-shadow: 3px 3px 0 var(--ink); }
+  .chip.on { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .chip.meat.on { background: var(--mustard); }
+  .chip.rice.on { background: var(--cyan); }
+  .chip.on::after { content: " ✓"; }
+
+  .actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    font: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 14px 26px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--green); }
+  .btn.secondary { background: var(--yellow); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .warn { text-align: center; color: #d1004f; font-weight: 600; margin-top: 12px; min-height: 1.2em; }
+
+  .level { margin-bottom: 36px; }
+  .level-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .level-title { font-size: 28px; font-weight: 700; margin: 0; }
+  .level-title .num {
+    display: inline-block;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 0 10px;
+    margin-right: 8px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .lv1 .num { background: var(--mustard); }
+  .lv2 .num { background: var(--lavender); }
+  .lv3 .num { background: var(--green); }
+  .combo-count {
+    background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 15px;
+  }
+  .level-desc { margin: -6px 0 14px; opacity: .75; }
+
+  .cards { display: grid; grid-template-columns: 1fr; gap: 18px; max-width: 640px; }
+  .idea {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 5px 5px 0 var(--ink);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    animation: pop .45s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes pop {
+    from { transform: scale(.6) rotate(-4deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .idea-top { padding: 14px 16px 10px; border-bottom: 3px solid var(--ink); }
+  .lv1 .idea-top { background: linear-gradient(135deg, #ffe08a, #ffc94d); }
+  .lv2 .idea-top { background: linear-gradient(135deg, #d8d4ff, #b9b2ff); }
+  .lv3 .idea-top { background: linear-gradient(135deg, #b5ffcb, #7cf2a0); }
+  .idea-emoji { font-size: 34px; line-height: 1; }
+  .idea-name { font-size: 21px; font-weight: 700; margin: 6px 0 0; line-height: 1.2; }
+  .idea-body { padding: 14px 16px; flex: 1; }
+  .row { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; }
+  .label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    padding: 2px 8px; border-radius: 8px; border: 2px solid var(--ink); white-space: nowrap;
+  }
+  .l-rice { background: var(--cyan); }
+  .l-meat { background: var(--mustard); }
+  .l-spice, .l-arom { background: var(--lavender); }
+  .l-veg, .l-sauce { background: var(--yellow); }
+  .l-creamy, .l-garnish { background: var(--green); }
+  .val { font-size: 16px; font-weight: 500; }
+
+  details.recipe {
+    margin-top: 10px; background: #f0fcff; border: 2px dashed var(--ink); border-radius: 12px; padding: 8px 12px;
+  }
+  details.recipe summary { cursor: pointer; font-weight: 600; }
+  details.recipe ul { margin: 8px 0 2px; padding-left: 0; list-style: none; }
+  details.recipe li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px dotted #bbb; }
+  details.recipe ul li span:last-child { opacity: .7; text-align: right; }
+  .recipe-sub {
+    margin: 12px 0 2px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    color: #6a4bd6;
+  }
+  details.recipe ol.method { margin: 6px 0 4px; padding-left: 22px; }
+  details.recipe ol.method li { display: list-item; border: 0; padding: 3px 0; font-size: 15px; }
+  .rice-note {
+    margin: 8px 0 4px; padding: 6px 10px; background: var(--yellow); border: 2px solid var(--ink);
+    border-radius: 10px; font-size: 14px;
+  }
+  .steps { margin: 10px 0 0; padding-left: 20px; font-size: 14px; opacity: .85; }
+
+  .idea-foot { display: flex; gap: 8px; padding: 0 16px 14px; }
+  .mini {
+    font: inherit; font-size: 15px; font-weight: 600;
+    border: 2px solid var(--ink); border-radius: 12px; padding: 6px 12px; cursor: pointer;
+    background: #fff; box-shadow: 2px 2px 0 var(--ink); transition: transform .1s;
+  }
+  .mini:hover { transform: translateY(-2px); }
+  .mini.saved { background: var(--pink); color: #fff; }
+
+  .favs-panel h2 { margin-top: 0; }
+  .fav-list { display: flex; flex-direction: column; gap: 8px; }
+  .fav {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    border: 2px solid var(--ink); border-radius: 14px; padding: 8px 12px; background: #fff8fc;
+  }
+  .fav small { opacity: .65; display: block; }
+  .fav-btns { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .fav-card { margin: 10px 0 6px; max-width: 640px; }
+  .btn.pink { background: var(--pink); color: #fff; }
+  .level.flash .idea { animation: flash 1.5s ease; }
+  @keyframes flash {
+    0%, 100% { box-shadow: 5px 5px 0 var(--ink); }
+    30%, 70% { box-shadow: 0 0 0 8px var(--pink), 5px 5px 0 var(--ink); }
+  }
+  .empty { opacity: .6; font-style: italic; }
+
+  .confetti {
+    position: fixed; top: -40px; font-size: 28px; pointer-events: none; z-index: 99;
+    animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  footer { text-align: center; opacity: .6; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🍚</div>
+    <h1>Meat & Rice <span class="hl">Idea Machine</span></h1>
+    <div class="tagline">Pick what's in your kitchen. Get dinner ideas in three levels of fancy.</div>
+  </header>
+
+  <section class="panel">
+    <div class="picker-grid">
+      <div class="picker">
+        <h2>🥩 Ground meat I have</h2>
+        <p>Pick one or more.</p>
+        <div class="chips" id="meatChips"></div>
+      </div>
+      <div class="picker">
+        <h2>🍚 Rice I have</h2>
+        <p>Pick one or more.</p>
+        <div class="chips" id="riceChips"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="genBtn">🍳 Cook up ideas!</button>
+      <button class="btn secondary" id="surpriseBtn">🎲 Surprise me</button>
+      <button class="btn pink" data-act="gotofavs">❤️ Saved (<span id="favCount">0</span>)</button>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <div id="results"></div>
+
+  <section class="panel favs-panel" id="favs">
+    <h2>❤️ Saved ideas</h2>
+    <div class="fav-list" id="favList"></div>
+  </section>
+
+  <footer>Level 1 = no grocery run · Level 2 = stir fry bowl · Level 3 = better than takeout</footer>
+</div>
+
+<script>
+// ---------- DATA ----------
+const MEATS = [
+  { id: "beef",    name: "Beef",    emoji: "🐄" },
+  { id: "pork",    name: "Pork",    emoji: "🐖" },
+  { id: "chicken", name: "Chicken", emoji: "🐔" },
+  { id: "lamb",    name: "Lamb",    emoji: "🐑" },
+];
+
+const RICES = [
+  { id: "jasmine",  name: "Jasmine" },
+  { id: "basmati",  name: "Basmati" },
+  { id: "white",    name: "Long-grain white" },
+  { id: "shortgrain", name: "Short-grain / sushi" },
+  { id: "brown",    name: "Brown" },
+];
+
+const LEVEL1 = {
+  sauces: ["Barbecue Sauce", "Buffalo Sauce", "Burger Sauce", "Chipotle Mayo"],
+};
+
+const LEVEL2 = {
+  aromatics: ["Shallots", "Chilies", "Ginger", "Garlic"],
+  sauces: ["Teriyaki", "Pad Thai", "Soy + Sriracha", "Korean inspired", "Sweet + sour sauce"],
+  garnishes: ["Cilantro", "Basil", "Scallions", "Pickled Ginger", "Kewpie Mayo"],
+};
+
+// Amounts are for 1 cup of uncooked white rice (serves 2–3).
+// tsp = teaspoon, tbsp = tablespoon, 1 cup = 240 ml.
+const RICE_STYLES = [
+  {
+    name: "Yellow rice",
+    lower: "yellow rice",
+    recipe: [
+      ["rice", "1 cup (≈190 g)"],
+      ["water", "1¼ cups (300 ml)"],
+      ["chicken bouillon powder", "1 tsp (or 1 cube)"],
+      ["turmeric powder", "½ tsp"],
+      ["whole cloves", "1–2"],
+      ["dried oregano", "¼ tsp"],
+    ],
+    method: [
+      "Rinse the rice in cold water until the water runs almost clear. Drain well.",
+      "Put the rice, water, bouillon, turmeric, cloves and oregano in a pot (or rice cooker) and stir.",
+      "Bring to a boil, then cover with a lid and turn the heat to the lowest setting.",
+      "Cook for 15 minutes. Do not lift the lid.",
+      "Take the pot off the heat and let it rest, still covered, for 10 minutes.",
+      "Pick out the cloves and fluff the rice with a fork.",
+    ],
+  },
+  {
+    name: "Cilantro lime rice",
+    lower: "cilantro lime rice",
+    recipe: [
+      ["rice", "1 cup (≈190 g)"],
+      ["water", "1¼ cups (300 ml)"],
+      ["salt", "½ tsp"],
+      ["butter or oil", "1 tbsp"],
+      ["lime zest", "from 1 lime"],
+      ["lime juice", "1–2 tbsp (½–1 lime)"],
+      ["fresh cilantro, chopped", "¼ cup (a small handful)"],
+    ],
+    method: [
+      "Rinse the rice in cold water until the water runs almost clear. Drain well.",
+      "Put the rice, water, salt and butter in a pot and bring to a boil.",
+      "Cover, turn the heat to the lowest setting and cook for 15 minutes.",
+      "Take off the heat and let it rest, covered, for 10 minutes.",
+      "Fluff with a fork, then fold in the lime zest, lime juice and cilantro.",
+      "Taste and add more lime or salt if needed.",
+    ],
+  },
+  {
+    name: "Mexican rice",
+    lower: "Mexican rice",
+    recipe: [
+      ["rice", "1 cup (≈190 g)"],
+      ["oil", "1 tbsp"],
+      ["chicken stock", "1¼ cups (300 ml)"],
+      ["tomato sauce (passata)", "½ cup (120 ml)"],
+      ["onion, finely chopped", "½ small onion"],
+      ["garlic, minced", "2 cloves"],
+      ["cumin", "½ tsp"],
+      ["chili powder", "1 tsp"],
+      ["salt", "to taste (about ½ tsp)"],
+    ],
+    method: [
+      "Rinse the rice and drain it very well. Dry rice toasts better.",
+      "Heat the oil in a pot over medium heat. Add the rice and stir for 3–4 minutes until it turns light golden.",
+      "Add the onion and cook for 2 minutes. Add the garlic, cumin and chili powder and stir for 30 seconds.",
+      "Pour in the chicken stock and tomato sauce, add salt and stir once. Bring to a boil.",
+      "Cover, turn the heat to the lowest setting and cook for 18 minutes. Do not stir.",
+      "Take off the heat, rest covered for 10 minutes, then fluff with a fork.",
+    ],
+  },
+  {
+    name: "Dirty rice",
+    lower: "dirty rice",
+    recipe: [
+      ["rice", "1 cup (≈190 g)"],
+      ["oil or butter", "1 tbsp"],
+      ["chicken stock", "1¼ cups (300 ml)"],
+      ["Cajun seasoning", "1–2 tsp"],
+      ["onion, chopped", "½ onion"],
+      ["celery, chopped", "1 stalk"],
+      ["bell pepper, chopped", "½ pepper"],
+      ["garlic, minced", "2 cloves"],
+    ],
+    method: [
+      "Rinse the rice and drain well.",
+      "Heat the oil in a pot over medium heat. Cook the onion, celery and bell pepper for 5 minutes until soft.",
+      "Add the garlic and Cajun seasoning and stir for 30 seconds.",
+      "Add the rice and stir for 1 minute so every grain is coated.",
+      "Pour in the stock and bring to a boil. Cover, turn the heat to the lowest setting and cook for 15–18 minutes.",
+      "Rest covered for 10 minutes, then fluff. Tip: for classic dirty rice, mix the browned ground meat right into the rice.",
+    ],
+  },
+  {
+    name: "Jollof-inspired rice",
+    lower: "Jollof-inspired rice",
+    recipe: [
+      ["rice", "1 cup (≈190 g)"],
+      ["oil", "2 tbsp"],
+      ["chicken stock", "1 cup (240 ml)"],
+      ["tomato paste", "1 tbsp"],
+      ["crushed tomatoes", "½ cup (120 ml)"],
+      ["red bell pepper", "½ pepper"],
+      ["onion", "½ onion"],
+      ["Scotch bonnet", "¼–½ (seeds out for less heat)"],
+      ["dried thyme", "½ tsp"],
+      ["curry powder", "½ tsp"],
+      ["salt", "to taste (about ½ tsp)"],
+    ],
+    method: [
+      "Blend the crushed tomatoes, red bell pepper, onion and Scotch bonnet into a smooth sauce.",
+      "Heat the oil in a pot over medium heat. Add the tomato paste and fry for 2 minutes, stirring.",
+      "Pour in the blended sauce, add the thyme, curry powder and salt. Simmer for 8–10 minutes until thick.",
+      "Rinse and drain the rice. Add it to the pot with the chicken stock and stir well. Bring to a boil.",
+      "Cover tightly, turn the heat to the lowest setting and cook for 20 minutes. Do not stir.",
+      "Rest covered for 10 minutes, then fluff. A little crispy rice at the bottom is a good thing!",
+    ],
+  },
+];
+
+// Tips for cooking these recipes with other rice types.
+const RICE_NOTES = {
+  jasmine: "",
+  white: "",
+  basmati: "Basmati: soak the rinsed rice for 20 minutes first for longer, fluffier grains. Same liquid and time.",
+  shortgrain: "Short-grain rice: use ¼ cup less liquid. It will be softer and stickier.",
+  brown: "Brown rice: add ¾ cup (180 ml) more water or stock and cook for 40–45 minutes instead.",
+};
+
+const LEVEL3 = {
+  spices: [
+    { name: "Za'atar", adj: "Za'atar" },
+    { name: "Taco seasoning", adj: "Taco-Spiced" },
+    { name: "Barbecue rub", adj: "BBQ-Rubbed" },
+    { name: "Cumin + Aleppo", adj: "Cumin & Aleppo" },
+  ],
+  vegetables: ["Salad", "Roasted veg", "Coleslaw", "Fermented veg"],
+  creamy: ["Sour cream", "Hummus", "Feta cheese", "Ranch", "Yogurt"],
+};
+
+const FOOD_EMOJI = ["🍚", "🥘", "🍛", "🌮", "🥗", "🍲", "🔥", "🌶️", "🧄", "🥢", "🍋", "🧅"];
+
+// ---------- STATE ----------
+const state = {
+  meats: new Set(["beef"]),
+  rices: new Set(["jasmine"]),
+  ideas: { 1: [], 2: [], 3: [] },
+  favs: JSON.parse(localStorage.getItem("mr-favs") || "[]"),
+  openFavs: new Set(),
+};
+const IDEAS_PER_LEVEL = 1;
+
+// ---------- HELPERS ----------
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const pickN = (arr, n) => [...arr].sort(() => Math.random() - 0.5).slice(0, n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const selMeats = () => MEATS.filter(m => state.meats.has(m.id));
+const selRices = () => RICES.filter(r => state.rices.has(r.id));
+
+// ---------- GENERATORS ----------
+function genLevel1() {
+  const meat = pick(selMeats()), rice = pick(selRices()), sauce = pick(LEVEL1.sauces);
+  return {
+    level: 1,
+    emoji: meat.emoji + " " + pick(FOOD_EMOJI),
+    name: `${sauce.replace(" Sauce", "")} ${meat.name} Rice Bowl`,
+    rows: [
+      ["meat", "Meat", `Ground ${meat.name.toLowerCase()} (frozen is fine)`],
+      ["rice", "Rice", `${rice.name} rice`],
+      ["sauce", "Sauce", `${sauce} (store-bought)`],
+    ],
+    steps: [
+      "Cook the rice.",
+      `Brown the ${meat.name.toLowerCase()} in a hot pan, breaking it up.`,
+      `Toss with ${sauce.toLowerCase()} and pile on the rice.`,
+    ],
+  };
+}
+
+function genLevel2() {
+  const meat = pick(selMeats()), rice = pick(selRices());
+  const arom = pickN(LEVEL2.aromatics, 2);
+  const sauce = pick(LEVEL2.sauces);
+  const garn = pickN(LEVEL2.garnishes, 2);
+  return {
+    level: 2,
+    emoji: meat.emoji + " 🥢",
+    name: `${sauce} ${meat.name} Stir Fry Bowl`,
+    rows: [
+      ["rice", "Rice", `${rice.name} rice`],
+      ["meat", "Meat", `Ground ${meat.name.toLowerCase()}`],
+      ["arom", "Aromatics", arom.join(" + ")],
+      ["sauce", "Sauce", sauce],
+      ["garnish", "Garnish", garn.join(" + ")],
+    ],
+    steps: [
+      "Cook the rice.",
+      `Fry ${arom.join(" and ").toLowerCase()} in oil for a minute.`,
+      `Add the ${meat.name.toLowerCase()} and brown it well.`,
+      `Stir in the ${sauce.toLowerCase()} sauce, then top with ${garn.join(" and ").toLowerCase()}.`,
+    ],
+  };
+}
+
+function genLevel3() {
+  const meat = pick(selMeats()), rice = pick(selRices());
+  const style = pick(RICE_STYLES);
+  const spice = pick(LEVEL3.spices);
+  const veg = pick(LEVEL3.vegetables);
+  const creamy = pick(LEVEL3.creamy);
+  return {
+    level: 3,
+    emoji: meat.emoji + " ✨",
+    name: `${spice.adj} ${meat.name} with ${style.name}`,
+    rows: [
+      ["rice", "Rice", `${style.name} (made with ${rice.name.toLowerCase()})`],
+      ["meat", "Meat", `Ground ${meat.name.toLowerCase()}`],
+      ["spice", "Spice", spice.name],
+      ["veg", "Veg", veg],
+      ["creamy", "Creamy", creamy],
+    ],
+    recipe: {
+      title: `How to make ${style.lower}`,
+      items: style.recipe,
+      method: style.method,
+      rice: rice.name,
+      note: RICE_NOTES[rice.id],
+    },
+    steps: [
+      `Make the ${style.lower} (recipe above).`,
+      `Brown the ${meat.name.toLowerCase()} with ${spice.name.toLowerCase()}.`,
+      `Serve with ${veg.toLowerCase()} and a big spoon of ${creamy.toLowerCase()}.`,
+    ],
+  };
+}
+
+const GENERATORS = { 1: genLevel1, 2: genLevel2, 3: genLevel3 };
+
+function comboCount(level) {
+  const m = state.meats.size, r = state.rices.size;
+  if (level === 1) return m * r * LEVEL1.sauces.length;
+  // Level 2: aromatics and garnishes are picked as pairs (4C2 = 6, 5C2 = 10)
+  if (level === 2) return m * r * 6 * LEVEL2.sauces.length * 10;
+  return m * r * RICE_STYLES.length * LEVEL3.spices.length * LEVEL3.vegetables.length * LEVEL3.creamy.length;
+}
+
+// ---------- RENDER ----------
+function renderChips() {
+  const make = (list, set, cls, el) => {
+    el.innerHTML = "";
+    list.forEach(item => {
+      const b = document.createElement("button");
+      b.className = `chip ${cls}` + (set.has(item.id) ? " on" : "");
+      b.textContent = (item.emoji ? item.emoji + " " : "") + item.name;
+      b.onclick = () => {
+        set.has(item.id) ? set.delete(item.id) : set.add(item.id);
+        renderChips();
+      };
+      el.appendChild(b);
+    });
+  };
+  make(MEATS, state.meats, "meat", document.getElementById("meatChips"));
+  make(RICES, state.rices, "rice", document.getElementById("riceChips"));
+}
+
+const LEVEL_INFO = {
+  1: { title: "No grocery run needed", desc: "Frozen meat, plain rice, a sauce from the fridge door." },
+  2: { title: "The stir fry bowl", desc: "Aromatics, a punchy sauce and fresh garnishes." },
+  3: { title: "Better than takeout", desc: "Seasoned rice, a spice mix, veg and something creamy." },
+};
+
+function ideaKey(idea) { return idea.name + "|" + idea.rows.map(r => r[2]).join("|"); }
+function isSaved(idea) { return state.favs.some(f => f.key === ideaKey(idea)); }
+
+function cardHTML(idea, idx, inFav = false) {
+  const rows = idea.rows.map(([cls, label, val]) =>
+    `<div class="row"><span class="label l-${cls}">${esc(label)}</span><span class="val">${esc(val)}</span></div>`
+  ).join("");
+  let recipe = "";
+  if (idea.recipe) {
+    const items = idea.recipe.items.map(([n, amt]) =>
+      `<li><span>${esc(n === "rice" ? idea.recipe.rice.toLowerCase() + " rice" : n)}</span><span>${esc(amt)}</span></li>`
+    ).join("");
+    const method = idea.recipe.method.map(s => `<li>${esc(s)}</li>`).join("");
+    const note = idea.recipe.note ? `<div class="rice-note">💡 ${esc(idea.recipe.note)}</div>` : "";
+    recipe = `<details class="recipe"><summary>🍚 ${esc(idea.recipe.title)}</summary>
+      <div class="recipe-sub">Ingredients · for 1 cup of rice (serves 2–3)</div>
+      <ul>${items}</ul>
+      <div class="recipe-sub">How to make it</div>
+      <ol class="method">${method}</ol>
+      ${note}
+    </details>`;
+  }
+  const steps = `<ol class="steps">${idea.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  const saved = isSaved(idea);
+  return `
+    <div class="idea">
+      <div class="idea-top">
+        <div class="idea-emoji">${idea.emoji}</div>
+        <div class="idea-name">${esc(idea.name)}</div>
+      </div>
+      <div class="idea-body">${rows}${recipe}${steps}</div>
+      ${inFav ? "" : `<div class="idea-foot">
+        <button class="mini" data-act="reroll" data-level="${idea.level}" data-idx="${idx}">🎲 Reroll</button>
+        <button class="mini ${saved ? "saved" : ""}" data-act="save" data-level="${idea.level}" data-idx="${idx}">${saved ? "❤️ Saved" : "🤍 Save"}</button>
+      </div>`}
+    </div>`;
+}
+
+function renderResults() {
+  const el = document.getElementById("results");
+  el.innerHTML = [1, 2, 3].map(lv => {
+    if (!state.ideas[lv].length) return "";
+    const info = LEVEL_INFO[lv];
+    return `
+      <section class="level lv${lv}">
+        <div class="level-head">
+          <h2 class="level-title"><span class="num">LEVEL ${lv}</span>${info.title}</h2>
+          <span class="combo-count">${comboCount(lv).toLocaleString()} combos</span>
+        </div>
+        <p class="level-desc">${info.desc}</p>
+        <div class="cards">${state.ideas[lv].map((idea, i) => cardHTML(idea, i)).join("")}</div>
+      </section>`;
+  }).join("");
+}
+
+function renderFavs() {
+  const el = document.getElementById("favList");
+  if (!state.favs.length) {
+    el.innerHTML = `<div class="empty">Nothing saved yet. Tap 🤍 Save on an idea you like.</div>`;
+    return;
+  }
+  el.innerHTML = state.favs.map((f, i) => {
+    const open = f.idea && state.openFavs.has(f.key);
+    const buttons = f.idea
+      ? `<button class="mini" data-act="showfav" data-idx="${i}">${open ? "🙈 Hide" : "👀 Show"}</button>
+         <button class="mini" data-act="restore" data-idx="${i}">↩️ Restore</button>`
+      : "";
+    const old = f.idea ? "" : `<small>Saved with an older version, so only the summary is kept.</small>`;
+    return `
+    <div class="fav-item lv${f.level}">
+      <div class="fav">
+        <div><strong>${esc(f.name)}</strong><small>Level ${f.level} · ${esc(f.summary)}</small>${old}</div>
+        <div class="fav-btns">${buttons}<button class="mini" data-act="unfav" data-idx="${i}" title="Remove">✖</button></div>
+      </div>
+      ${open ? `<div class="fav-card">${cardHTML(f.idea, i, true)}</div>` : ""}
+    </div>`;
+  }).join("");
+  document.getElementById("favCount").textContent = state.favs.length;
+}
+
+function restoreFav(i) {
+  const f = state.favs[i];
+  if (!f || !f.idea) return;
+  state.ideas[f.level] = [JSON.parse(JSON.stringify(f.idea))];
+  renderResults();
+  const sec = document.querySelector(`#results .lv${f.level}`);
+  if (sec) {
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    sec.classList.add("flash");
+    setTimeout(() => sec.classList.remove("flash"), 1600);
+  }
+}
+
+function saveFavs() { localStorage.setItem("mr-favs", JSON.stringify(state.favs)); }
+
+// ---------- ACTIONS ----------
+function validate() {
+  const warn = document.getElementById("warn");
+  if (!state.meats.size || !state.rices.size) {
+    warn.textContent = "Pick at least one meat and one rice first! 🙏";
+    return false;
+  }
+  warn.textContent = "";
+  return true;
+}
+
+function generateAll() {
+  if (!validate()) return;
+  [1, 2, 3].forEach(lv => {
+    state.ideas[lv] = Array.from({ length: IDEAS_PER_LEVEL }, () => GENERATORS[lv]());
+  });
+  renderResults();
+  confetti();
+  document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function surprise() {
+  state.meats = new Set(pickN(MEATS, 1 + Math.floor(Math.random() * 2)).map(m => m.id));
+  state.rices = new Set(pickN(RICES, 1).map(r => r.id));
+  renderChips();
+  generateAll();
+}
+
+function confetti() {
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement("div");
+    s.className = "confetti";
+    s.textContent = pick(FOOD_EMOJI);
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+    s.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3800);
+  }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, lv = +b.dataset.level, idx = +b.dataset.idx;
+  if ((act === "reroll" || act === "shuffle") && !validate()) return;
+  if (act === "reroll") {
+    state.ideas[lv][idx] = GENERATORS[lv]();
+    renderResults();
+  } else if (act === "shuffle") {
+    state.ideas[lv] = Array.from({ length: IDEAS_PER_LEVEL }, () => GENERATORS[lv]());
+    renderResults();
+  } else if (act === "save") {
+    const idea = state.ideas[lv][idx], key = ideaKey(idea);
+    const at = state.favs.findIndex(f => f.key === key);
+    if (at >= 0) state.favs.splice(at, 1);
+    else state.favs.unshift({
+      key, name: idea.name, level: idea.level,
+      summary: idea.rows.map(r => r[2]).join(" · "),
+      idea: JSON.parse(JSON.stringify(idea)),
+    });
+    saveFavs(); renderResults(); renderFavs();
+  } else if (act === "unfav") {
+    state.openFavs.delete(state.favs[idx].key);
+    state.favs.splice(idx, 1);
+    saveFavs(); renderFavs(); renderResults();
+  } else if (act === "showfav") {
+    const key = state.favs[idx].key;
+    state.openFavs.has(key) ? state.openFavs.delete(key) : state.openFavs.add(key);
+    renderFavs();
+  } else if (act === "restore") {
+    restoreFav(idx);
+  } else if (act === "gotofavs") {
+    document.getElementById("favs").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+
+document.getElementById("genBtn").onclick = generateAll;
+document.getElementById("surpriseBtn").onclick = surprise;
+
+renderChips();
+renderFavs();
+</script>
+</body>
+</html>
